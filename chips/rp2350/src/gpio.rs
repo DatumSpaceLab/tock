@@ -1334,8 +1334,12 @@ impl<'a> RPGpioPin<'a> {
         self.gpio_pad_registers.gpio_pad[self.pin].modify(GPIO_PAD::OD::CLEAR + GPIO_PAD::IE::SET);
     }
 
+    /// Disable the digital input/output buffers of the pad (ADC / analog use). Also removes the RP2350 pad
+    /// isolation (`ISO`, set after reset for every pad): with `ISO` still set the analog input is isolated
+    /// from the pin and the ADC reads a constant regardless of the applied voltage (Pico 2 W, 2026-09-20).
     pub fn deactivate_pads(&self) {
-        self.gpio_pad_registers.gpio_pad[self.pin].modify(GPIO_PAD::OD::SET + GPIO_PAD::IE::CLEAR);
+        self.gpio_pad_registers.gpio_pad[self.pin]
+            .modify(GPIO_PAD::OD::SET + GPIO_PAD::IE::CLEAR + GPIO_PAD::ISO::CLEAR);
     }
 
     pub fn handle_interrupt(&self) {
